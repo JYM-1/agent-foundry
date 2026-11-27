@@ -2,7 +2,7 @@
 
 [![Mock 功能全览](docs/assets/demo-preview.gif)](docs/demo.mp4)
 
-[在线演示]()（Mock 1:30 + 真实模型 0:47，中文字幕）完整章节目录见 [docs/demo-chapters.txt](docs/demo-chapters.txt)
+[在线演示](https://jym-1.github.io/agent-foundry/)（Mock 1:30 + 真实模型 0:47，中文字幕）完整章节目录见 [docs/demo-chapters.txt](docs/demo-chapters.txt)
 
 ## 项目速览
 
@@ -61,7 +61,7 @@ Agent 原型的难点通常不是“调用一次模型”，而是让能力可�
 | Live | 00:26 | 真实工具调用 | 模型自主调用 `calculator`，结果 `4053` 回传模型 |
 | Live | 00:37 | 真实评测 | 3 个用例真实调用，100% 通过，平均 3.1s，成本约 `$0.036` |
 
-[在线演示页]() 支持两段视频与章节跳转；视频为静音中文字幕版，完整章节目录见 [docs/demo-chapters.txt](docs/demo-chapters.txt)。演示页包含项目概览、两段视频、功能卡片、三步架构与系统分层，完整技术说明在本 README 中。
+[在线演示页](https://jym-1.github.io/agent-foundry/) 支持两段视频与章节跳转；视频为静音中文字幕版，完整章节目录见 [docs/demo-chapters.txt](docs/demo-chapters.txt)。演示页包含项目概览、两段视频、功能卡片、三步架构与系统分层，完整技术说明在本 README 中。
 
 > 在线演示页由 `docs/index.html` 发布；在仓库 `Settings → Pages` 中选择 `/docs` 后生效。如果最终仓库名不是 `-`，把上方在线演示链接替换成实际的 Pages 地址。
 
