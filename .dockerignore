@@ -1,0 +1,14 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+data/
+tests/
+.env
+.git/
+.gitignore
+scratch_*.py
+*.db
+*.log

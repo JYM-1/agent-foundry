@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0F172A" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <title>Agent Foundry · 智能体编排控制台</title>
+  <script>
+    try {
+      const saved = localStorage.getItem("foundry.theme");
+      if (saved === "light" || saved === "dark") document.documentElement.dataset.theme = saved;
+    } catch (error) { /* storage unavailable */ }
+  </script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#/overview">
+        <span class="brand-mark" aria-hidden="true">AF</span>
+        <span class="brand-text">
+          <strong>Agent Foundry</strong>
+          <small>智能体编排控制台</small>
+        </span>
+      </a>
+      <nav id="nav" class="nav" aria-label="主导航">
+        <a href="#/overview" data-nav="overview">概览</a>
+        <a href="#/workflows" data-nav="workflows">工作流</a>
+        <a href="#/runs" data-nav="runs">运行与 Trace</a>
+        <a href="#/prompts" data-nav="prompts">提示词</a>
+        <a href="#/knowledge" data-nav="knowledge">知识库</a>
+        <a href="#/tools" data-nav="tools">工具</a>
+        <a href="#/evals" data-nav="evals">评测</a>
+      </nav>
+      <div class="rail-foot">
+        <div class="provider">
+          <span id="provider-dot" class="dot"></span>
+          <span id="provider-name">正在连接…</span>
+        </div>
+        <button type="button" class="rail-link" onclick="App.openApiKey()">设置 API Key</button>
+        <span class="rail-version">原型版本 0.1</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-title">
+          <div id="crumb" class="crumb">Agent Foundry</div>
+          <h1 id="page-title">概览</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn ghost" id="theme-toggle" onclick="App.toggleTheme()">浅色模式</button>
+          <a class="btn ghost" href="/docs" target="_blank" rel="noopener">API 文档</a>
+          <button type="button" class="btn" onclick="App.refresh()">刷新</button>
+        </div>
+      </header>
+      <div id="view" class="view" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="modal" class="modal">
+    <div id="modal-content"></div>
+  </dialog>
+  <script src="/app.js"></script>
+</body>
+</html>

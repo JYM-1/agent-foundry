@@ -1,0 +1,676 @@
+<!doctype html>
+<!-- 如果仓库地址不是 JYM-1/-，请替换页内 GitHub / README 链接。 -->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#F7F1E7" />
+  <meta name="description" content="Agent Foundry：AI 应用开发底座与智能体编排平台。提示词版本、RAG、工具、LangGraph 编排、Trace 与效果评测，含 Mock 全览与真实模型调用演示。" />
+  <meta property="og:title" content="Agent Foundry · 从提示词到可评测的执行" />
+  <meta property="og:description" content="8 种节点、3 个模型 Provider、6 类评测指标、15 项测试。Mock 全览 1:30 + 真实模型调用 0:47。" />
+  <meta property="og:image" content="assets/overview.png" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <title>Agent Foundry · 功能演示</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #070e1d;
+      --panel: #0f1b2e;
+      --panel-2: #14233a;
+      --line: #233754;
+      --line-soft: #182b45;
+      --text: #e6edf7;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --primary: #165dff;
+      --primary-2: #4c8dff;
+      --primary-soft: rgba(22, 93, 255, .15);
+      --success: #00b42a;
+      --success-text: #4ade80;
+      --sans: "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      --mono: "Cascadia Code", "SF Mono", Consolas, monospace;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body {
+      margin: 0;
+      background:
+        radial-gradient(1000px 520px at 78% -12%, rgba(22, 93, 255, .22), transparent 60%),
+        radial-gradient(800px 450px at 8% 0%, rgba(59, 130, 246, .10), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--primary-2); text-decoration: none; }
+    a:hover { color: #8ab4ff; }
+    img { display: block; max-width: 100%; }
+    .shot-link { display: block; position: relative; height: 100%; cursor: zoom-in; }
+    .shot-hint {
+      position: absolute; right: 8px; bottom: 8px;
+      padding: 2px 7px; border: 1px solid var(--line);
+      border-radius: 999px; background: rgba(7, 14, 29, .82);
+      color: var(--muted); font: 10px var(--mono);
+      opacity: .78; pointer-events: none; transition: .15s ease;
+    }
+    .shot-link:hover .shot-hint { color: var(--text); border-color: var(--primary); opacity: 1; }
+    h1, h2, h3 { margin: 0; font-weight: 600; letter-spacing: -.02em; }
+    p { margin: 0; }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+
+    header.site {
+      position: sticky; top: 0; z-index: 30;
+      background: rgba(7, 14, 29, .88);
+      border-bottom: 1px solid rgba(35, 55, 84, .8);
+      backdrop-filter: blur(14px);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 22px; height: 62px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font-weight: 600; font-size: 14px; }
+    .brand:hover { color: var(--text); }
+    .mark {
+      display: grid; place-items: center; width: 32px; height: 32px;
+      border-radius: 8px; background: var(--primary); color: #fff;
+      font: 700 10px var(--mono); box-shadow: 0 6px 18px rgba(22, 93, 255, .4);
+    }
+    .nav-links { display: flex; gap: 22px; align-items: center; color: var(--muted); font-size: 13px; }
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .nav-cta { display: flex; align-items: center; gap: 8px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      border: 1px solid var(--line); border-radius: 999px;
+      padding: 4px 10px; color: var(--muted); font-size: 11px; white-space: nowrap;
+    }
+    .pill .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success-text); }
+    .pill.live { border-color: rgba(74, 222, 128, .4); color: var(--success-text); }
+    .pill.mock { border-color: rgba(138, 180, 255, .35); color: #8ab4ff; }
+
+    .info-strip { border-top: 1px solid rgba(35, 55, 84, .45); background: rgba(11, 21, 40, .5); }
+    .info-inner { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 7px 0; color: var(--dim); font: 10.5px var(--mono); }
+    .info-inner b { color: var(--muted); font-weight: 400; }
+    .info-live { display: inline-flex; align-items: center; gap: 6px; color: var(--success-text); }
+    .info-live .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); box-shadow: 0 0 0 3px rgba(0, 180, 42, .12); }
+
+    .hero { padding: 68px 0 56px; }
+    .hero-grid { display: grid; grid-template-columns: minmax(0, .94fr) minmax(440px, 1.06fr); gap: 50px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 9px; color: var(--primary-2); font: 11px var(--mono); letter-spacing: .09em; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 24px; height: 1px; background: var(--primary); }
+    .hero h1 { margin-top: 20px; font-size: clamp(42px, 5vw, 62px); line-height: 1.1; letter-spacing: -.045em; }
+    .hero h1 span { color: #8ab4ff; }
+    .hero-desc { margin-top: 20px; max-width: 56ch; color: var(--muted); font-size: 16px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 25px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      min-height: 38px; padding: 8px 14px; border: 1px solid var(--line);
+      border-radius: 7px; color: var(--text); background: rgba(15, 27, 46, .72);
+      font-size: 13px; transition: .15s ease;
+    }
+    .btn:hover { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
+    .btn.primary { border-color: var(--primary); background: var(--primary); color: #fff; font-weight: 600; }
+    .btn.primary:hover { background: #4080ff; border-color: #4080ff; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 22px 30px; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--line-soft); }
+    .stat b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -.03em; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--dim); font-size: 11.5px; }
+    .browser { border: 1px solid #2a4366; border-radius: 12px; overflow: hidden; background: var(--panel); box-shadow: 0 34px 90px rgba(0, 0, 0, .48), inset 0 2px 0 rgba(22, 93, 255, .9); }
+    .browser-bar { display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-bottom: 1px solid var(--line); background: #0a1424; }
+    .browser-bar i { width: 6px; height: 6px; border-radius: 50%; background: #334155; }
+    .browser-bar i:nth-child(1) { background: #f56c6c; }
+    .browser-bar i:nth-child(2) { background: #ffb020; }
+    .browser-bar i:nth-child(3) { background: #35c46a; }
+    .browser-bar span { margin-left: 8px; color: var(--dim); font: 9px var(--mono); }
+    .hero-note { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 13px; color: var(--dim); font: 10.5px var(--mono); }
+
+    section { padding: 58px 0; scroll-margin-top: 96px; }
+    .section-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+    .section-head h2 { font-size: clamp(25px, 3vw, 34px); letter-spacing: -.03em; }
+    .section-head h2 .pill { font-size: 10px; vertical-align: middle; margin-left: 5px; }
+    .section-head p { color: var(--muted); font-size: 13px; margin-top: 6px; }
+    .section-head .meta { color: var(--dim); font: 11px var(--mono); white-space: nowrap; }
+    .rule { border-top: 1px solid var(--line); }
+
+    .player-shell { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 8px; background: var(--panel); box-shadow: 0 22px 60px rgba(0, 0, 0, .3); }
+    video { display: block; width: 100%; border-radius: 7px; background: #000; aspect-ratio: 16 / 10; }
+    .play-overlay {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      display: inline-flex; align-items: center; gap: 13px;
+      border: 1px solid rgba(138, 180, 255, .5); border-radius: 999px;
+      background: rgba(7, 14, 29, .84); color: var(--text);
+      padding: 11px 19px 11px 11px; font: 600 13px var(--sans);
+      cursor: pointer; box-shadow: 0 14px 36px rgba(0, 0, 0, .42);
+      transition: .16s ease; z-index: 2;
+    }
+    .play-overlay:hover { background: rgba(22, 93, 255, .28); border-color: var(--primary-2); }
+    .play-overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 14px; padding-left: 3px; box-shadow: 0 5px 14px rgba(22, 93, 255, .45); }
+    .play-overlay small { display: block; color: var(--dim); font: 10px var(--mono); font-weight: 400; margin-top: 2px; }
+    .chapters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+    .chapter {
+      display: inline-flex; align-items: center; gap: 7px;
+      border: 1px solid var(--line); border-radius: 6px;
+      background: rgba(15, 27, 46, .72); color: var(--muted);
+      padding: 6px 9px; font-size: 11.5px; cursor: pointer; transition: .15s ease;
+    }
+    .chapter b { color: var(--primary-2); font: 10px var(--mono); }
+    .chapter:hover, .chapter.active { border-color: var(--primary); background: var(--primary-soft); color: var(--text); }
+    .video-note { margin-top: 11px; color: var(--dim); font-size: 11.5px; }
+    .video-note strong { color: var(--muted); font-weight: 500; }
+
+    .proof-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .proof { margin: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); }
+    .proof img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; border-bottom: 1px solid var(--line-soft); }
+    .proof figcaption { padding: 11px 13px; color: var(--muted); font-size: 11.5px; line-height: 1.55; }
+    .proof b { display: block; color: var(--text); font-size: 12.5px; margin-bottom: 2px; }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .feature { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--panel); transition: .18s ease; }
+    .feature:hover { border-color: #3d5b86; transform: translateY(-2px); }
+    .feature-img { aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line-soft); background: var(--bg); }
+    .feature-img img { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+    .feature:hover img { opacity: 1; }
+    .feature-body { padding: 13px 14px 14px; }
+    .feature-kicker { display: flex; justify-content: space-between; color: var(--dim); font: 10px var(--mono); }
+    .feature h3 { margin-top: 5px; font-size: 15px; }
+    .feature p { color: var(--muted); font-size: 12.5px; margin-top: 3px; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .step { border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(180deg, rgba(20, 35, 58, .85), rgba(15, 27, 46, .75)); padding: 19px; }
+    .step .n { color: var(--primary-2); font: 11px var(--mono); }
+    .step h3 { font-size: 17px; margin-top: 11px; }
+    .step p { color: var(--muted); font-size: 12.5px; margin-top: 5px; }
+    .stack { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 20px; }
+    .stack span { border: 1px solid var(--line); border-radius: 999px; padding: 4px 10px; color: var(--muted); font: 11px var(--mono); }
+    .framework { margin-top: 28px; padding-top: 22px; border-top: 1px solid var(--line-soft); }
+    .framework-head { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; margin-bottom: 11px; }
+    .framework-head h3 { font-size: 17px; }
+    .framework-head span { color: var(--dim); font: 10px var(--mono); }
+    .flow-strip {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      padding: 13px 15px; border: 1px solid var(--line); border-radius: 9px;
+      background: var(--panel); color: var(--muted); font: 11px var(--mono);
+    }
+    .flow-strip b { color: var(--text); font-weight: 500; }
+    .flow-strip i { color: var(--dim); font-style: normal; }
+    .flow-strip .accent { color: var(--primary-2); }
+    .layer-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
+    .layer-card { border: 1px solid var(--line); border-radius: 8px; background: var(--panel); padding: 11px 13px; }
+    .layer-card .ln { color: var(--primary-2); font: 10px var(--mono); }
+    .layer-card h4 { font-size: 13px; margin-top: 3px; }
+    .layer-card p { color: var(--muted); font-size: 11.5px; line-height: 1.55; margin-top: 2px; }
+
+    .cta { display: flex; align-items: center; justify-content: space-between; gap: 24px; border: 1px solid var(--line); border-radius: 12px; padding: 24px 26px; background: linear-gradient(120deg, rgba(22, 93, 255, .13), rgba(15, 27, 46, .82) 55%); }
+    .cta h2 { font-size: 24px; }
+    .cta p { color: var(--muted); font-size: 12.5px; margin-top: 4px; }
+    .cta .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    footer { border-top: 1px solid var(--line); padding: 24px 0 38px; color: var(--dim); font-size: 11px; }
+    .foot { display: flex; justify-content: space-between; gap: 18px; flex-wrap: wrap; align-items: center; }
+    .foot .left { display: flex; align-items: center; gap: 9px; color: var(--muted); }
+    .foot .left .mark { width: 25px; height: 25px; border-radius: 6px; font-size: 9px; }
+    .foot-flags { display: flex; gap: 13px; flex-wrap: wrap; font: 10px var(--mono); }
+
+    @media (max-width: 980px) {
+      .hero { padding-top: 46px; }
+      .hero-grid { grid-template-columns: 1fr; gap: 34px; }
+      .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .proof-grid, .steps { grid-template-columns: 1fr; }
+      .layer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cta { align-items: flex-start; flex-direction: column; }
+      .nav-links { display: none; }
+    }
+    @media (max-width: 620px) {
+      .wrap { width: calc(100% - 28px); }
+      .hero h1 { font-size: clamp(36px, 11vw, 48px); }
+      .hero-stats { gap: 17px 22px; }
+      .feature-grid, .layer-grid { grid-template-columns: 1fr; }
+      .section-head { align-items: flex-start; flex-direction: column; gap: 5px; }
+      .nav-cta .pill { display: none; }
+      .play-overlay { padding: 9px 13px 9px 9px; font-size: 12px; }
+      .play-icon { width: 30px; height: 30px; }
+      .info-inner { gap: 9px 14px; }
+    }
+
+    /* 暖米白纸张主题：页面转为暖色浅底，视频与截图保持原色 */
+    :root {
+      color-scheme: light;
+      --bg: #f7f1e7;
+      --panel: #fffdf8;
+      --panel-2: #f3ecdf;
+      --line: #e6d8c6;
+      --line-soft: #efe5d7;
+      --text: #322a21;
+      --muted: #6d6357;
+      --dim: #7a6d5f;
+      --primary: #165dff;
+      --primary-2: #165dff;
+      --primary-soft: rgba(22, 93, 255, .09);
+      --success: #00b42a;
+      --success-text: #2f7d3a;
+    }
+    body {
+      background:
+        radial-gradient(1050px 520px at 82% -10%, rgba(22, 93, 255, .07), transparent 62%),
+        radial-gradient(760px 420px at 5% 2%, rgba(255, 255, 255, .9), transparent 68%),
+        var(--bg);
+      color: var(--text);
+    }
+    a { color: var(--primary); }
+    a:hover { color: #0e4fe0; }
+    header.site { background: rgba(250, 246, 238, .9); border-bottom-color: var(--line); }
+    .brand, .brand:hover { color: var(--text); }
+    .mark { box-shadow: 0 6px 18px rgba(22, 93, 255, .28); }
+    .nav-links, .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .pill { background: rgba(255, 253, 248, .7); border-color: var(--line); color: var(--muted); }
+    .pill.live { border-color: rgba(47, 125, 58, .35); color: #2f7d3a; }
+    .pill.mock { border-color: rgba(22, 93, 255, .28); color: var(--primary); }
+    .info-strip { background: rgba(255, 252, 246, .68); border-top-color: var(--line-soft); }
+    .info-inner { color: var(--dim); }
+    .info-inner b { color: var(--muted); }
+    .info-live { color: #2f7d3a; }
+    .hero h1 span { color: var(--primary); }
+    .hero-desc { color: var(--muted); }
+    .btn { background: var(--panel); border-color: var(--line); color: var(--text); }
+    .btn:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--text); }
+    .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .btn.primary:hover { background: #0e4fe0; border-color: #0e4fe0; }
+    .browser {
+      border-color: #d9c9b4;
+      background: var(--panel);
+      box-shadow: 0 26px 64px rgba(92, 66, 38, .18), inset 0 2px 0 var(--primary);
+    }
+    .browser-bar { border-bottom-color: #233754; }
+    .browser-bar span { color: #7e8ca3; }
+    .section-head p { color: var(--muted); }
+    .section-head .meta { color: var(--dim); }
+    .player-shell {
+      color-scheme: dark;
+      border-color: #233754;
+      background: #0f1b2e;
+      box-shadow: 0 20px 48px rgba(50, 42, 33, .2);
+    }
+    video { color-scheme: dark; }
+    .play-overlay { color: #e6edf7; }
+    .play-overlay:hover { color: #fff; }
+    .play-overlay small { color: #94a3b8; }
+    .chapter { background: var(--panel); border-color: var(--line); color: var(--muted); }
+    .chapter b { color: var(--primary); }
+    .chapter:hover, .chapter.active { background: var(--primary-soft); border-color: var(--primary); color: var(--text); }
+    .video-note { color: var(--dim); }
+    .video-note strong { color: var(--muted); }
+    .proof, .feature, .layer-card, .flow-strip { background: var(--panel); border-color: var(--line); }
+    .feature:hover { border-color: var(--primary); }
+    .feature-img { background: var(--bg); border-bottom-color: var(--line-soft); }
+    .step {
+      border-color: var(--line);
+      background: linear-gradient(180deg, #fffdf8, #f5ede1);
+    }
+    .stack span { background: rgba(255, 253, 248, .6); border-color: var(--line); color: var(--muted); }
+    .framework { border-top-color: var(--line-soft); }
+    .cta {
+      border-color: var(--line);
+      background: linear-gradient(120deg, rgba(22, 93, 255, .08), rgba(255, 253, 249, .92) 58%);
+    }
+    .cta p { color: var(--muted); }
+    footer { border-top-color: var(--line); color: var(--dim); }
+    .shot-hint {
+      background: rgba(7, 14, 29, .82);
+      border-color: #334155;
+      color: #cbd5e1;
+    }
+    .shot-link:hover .shot-hint { color: #fff; border-color: var(--primary); }
+  </style>
+</head>
+<body id="top">
+  <header class="site">
+    <div class="wrap nav">
+      <a class="brand" href="#top"><span class="mark">AF</span> Agent Foundry</a>
+      <nav class="nav-links">
+        <a href="#demo">Mock 全览</a>
+        <a href="#live-demo">真实模型</a>
+        <a href="#features">功能地图</a>
+        <a href="#architecture">架构</a>
+        <a href="#quickstart">源码与文档</a>
+      </nav>
+      <div class="nav-cta">
+        <span class="pill"><span class="dot"></span> 15 tests</span>
+        <a class="btn" href="https://github.com/JYM-1/-" target="_blank" rel="noopener">GitHub</a>
+      </div>
+    </div>
+    <div class="info-strip">
+      <div class="wrap info-inner">
+        <span class="info-live"><span class="dot"></span> 静态演示页</span>
+        <span><b>Mock 全览</b> 01:30</span>
+        <span><b>真实模型</b> 00:47</span>
+        <span>FastAPI · LangGraph · PostgreSQL + pgvector · Redis</span>
+        <span>15 项测试 · 8 种节点 · 3 个 Provider</span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">AGENT FOUNDRY / 功能演示</div>
+          <h1>从提示词<br><span>到可评测的执行</span></h1>
+          <p class="hero-desc">
+            一个面向 AI 应用原型的开发底座：提示词版本、RAG、工具注册、LangGraph 编排、实时 Trace 与效果评测，全部跑在同一张控制台里。
+          </p>
+          <div class="hero-actions">
+            <a class="btn primary" href="#demo">按场景观看</a>
+            <a class="btn" href="#live-demo">真实模型演示</a>
+            <a class="btn" href="#features">功能地图</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><b>2</b><span>演示视频</span></div>
+            <div class="stat"><b>15</b><span>自动化测试</span></div>
+            <div class="stat"><b>8</b><span>节点类型</span></div>
+            <div class="stat"><b>6</b><span>评测指标</span></div>
+            <div class="stat"><b>3</b><span>模型 Provider</span></div>
+          </div>
+        </div>
+        <div>
+          <div class="browser">
+            <div class="browser-bar"><i></i><i></i><i></i><span>127.0.0.1:8000</span></div>
+            <a class="shot-link" href="assets/overview.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：Agent Foundry 概览控制台"><img src="assets/overview.png?v=20261127" alt="Agent Foundry 概览控制台" /><span class="shot-hint">查看原图</span></a>
+          </div>
+          <div class="hero-note"><span>FastAPI</span><span>LangGraph</span><span>pgvector</span><span>Redis</span><span>Docker</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="demo" class="rule">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>Mock 功能全览 <span class="pill mock">MOCK</span></h2>
+            <p>从概览到评测，一条链路看完所有核心能力。视频静音，章节字幕已内嵌。</p>
+          </div>
+          <span class="meta">01:30 · MOCK MODE</span>
+        </div>
+        <div class="player-shell">
+          <video id="mock-video" controls playsinline preload="auto" poster="assets/demo-poster.png">
+            <source src="demo.mp4" type="video/mp4" />
+            你的浏览器不支持视频播放，请<a href="demo.mp4">下载 MP4</a>观看。
+          </video>
+          <button class="play-overlay" id="mock-overlay" type="button">
+            <span class="play-icon">▶</span>
+            <span>播放 Mock 功能全览<small>01:30 · 静音 · 中文字幕</small></span>
+          </button>
+        </div>
+        <div class="chapters" id="mock-chapters">
+          <button class="chapter" data-t="0"><b>00:00</b>片头</button>
+          <button class="chapter" data-t="5"><b>00:05</b>概览</button>
+          <button class="chapter" data-t="13"><b>00:13</b>工作流与版本</button>
+          <button class="chapter" data-t="19"><b>00:19</b>提示词</button>
+          <button class="chapter" data-t="25"><b>00:25</b>知识库</button>
+          <button class="chapter" data-t="29"><b>00:29</b>工具</button>
+          <button class="chapter" data-t="35"><b>00:35</b>Trace</button>
+          <button class="chapter" data-t="44"><b>00:44</b>失败分析</button>
+          <button class="chapter" data-t="55"><b>00:55</b>人工审批</button>
+          <button class="chapter" data-t="70"><b>01:10</b>评测</button>
+          <button class="chapter" data-t="80"><b>01:20</b>双主题</button>
+        </div>
+        <div class="video-note">Mock 模式用于离线复现完整链路；回答为固定模拟内容，编排、Trace、审批与评测机制真实执行。</div>
+      </div>
+    </section>
+
+    <section id="live-demo" class="rule">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>真实模型调用 <span class="pill live"><span class="dot"></span>LIVE</span></h2>
+            <p>真实 Anthropic-compatible Provider（claude-sonnet-5）。视频内用证据卡片展示真实 Provider、Token / 成本、工具调用与评测结果。</p>
+          </div>
+          <span class="meta">00:47 · REAL INFERENCE</span>
+        </div>
+        <div class="player-shell">
+          <video id="live-video" controls playsinline preload="auto" poster="assets/live-poster.png">
+            <source src="live-demo.mp4" type="video/mp4" />
+            你的浏览器不支持视频播放，请<a href="live-demo.mp4">下载 MP4</a>观看。
+          </video>
+          <button class="play-overlay" id="live-overlay" type="button">
+            <span class="play-icon">▶</span>
+            <span>播放真实模型演示<small>00:47 · 真实 API · 无旁白</small></span>
+          </button>
+        </div>
+        <div class="chapters" id="live-chapters">
+          <button class="chapter" data-t="0"><b>00:00</b>片头</button>
+          <button class="chapter" data-t="5"><b>00:05</b>真实 Provider</button>
+          <button class="chapter" data-t="12"><b>00:12</b>真实问答与 Trace</button>
+          <button class="chapter" data-t="26"><b>00:26</b>真实工具调用</button>
+          <button class="chapter" data-t="37"><b>00:37</b>真实评测</button>
+        </div>
+        <div class="proof-grid">
+          <figure class="proof">
+            <a class="shot-link" href="assets/live-run-trace.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：真实模型 Trace 与 Token 成本"><img src="assets/live-run-trace.png?v=20261127" alt="真实模型 Trace 与 Token 成本" /><span class="shot-hint">查看原图</span></a>
+            <figcaption><b>真实生成与成本</b>Trace 中记录 provider=anthropic、model=claude-sonnet-5，以及真实 Token 和成本。</figcaption>
+          </figure>
+          <figure class="proof">
+            <a class="shot-link" href="assets/live-tool-detail.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：真实模型工具调用"><img src="assets/live-tool-detail.png?v=20261127" alt="真实模型工具调用" /><span class="shot-hint">查看原图</span></a>
+            <figcaption><b>真实工具调用</b>模型自主发起 calculator 调用，参数为 (123+456)*7，结果 4053 回传模型。</figcaption>
+          </figure>
+          <figure class="proof">
+            <a class="shot-link" href="assets/live-eval.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：真实模型评测"><img src="assets/live-eval.png?v=20261127" alt="真实模型评测" /><span class="shot-hint">查看原图</span></a>
+            <figcaption><b>真实评测</b>3 个用例真实调用全部通过，平均 3.1s，评测成本约 $0.036。</figcaption>
+          </figure>
+        </div>
+        <div class="video-note">真实 Provider：anthropic-compatible / claude-sonnet-5；RAG 仍使用离线 Hash Embedding，因此展示的是真实 LLM、工具与评测链路，而不是真实语义向量效果。API Key 未进入视频或仓库。点击截图可查看原图。</div>
+      </div>
+    </section>
+
+    <section id="features" class="rule">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>视频里演示了什么</h2>
+            <p>每一张卡片都对应真实操作，不是静态设计稿；点击图片可查看原图。</p>
+          </div>
+          <span class="meta">8 个功能卡片</span>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/workflow.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：工作流与版本"><img src="assets/workflow.png?v=20261127" alt="工作流与版本" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>01 / WORKFLOW</span><span>00:13</span></div>
+              <h3>工作流与版本</h3>
+              <p>节点、条件边、版本列表与 JSON 校验；运行锁定版本。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/prompt-render.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：提示词渲染"><img src="assets/prompt-render.png?v=20261127" alt="提示词渲染" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>02 / PROMPT</span><span>00:19</span></div>
+              <h3>Prompt 与渲染</h3>
+              <p>production / staging 标签、沙箱渲染、缺失变量校验与 diff。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/knowledge.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：RAG 检索"><img src="assets/knowledge.png?v=20261127" alt="RAG 检索" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>03 / RAG</span><span>00:25</span></div>
+              <h3>知识库与混合检索</h3>
+              <p>文档导入、标题感知切分、向量 + 词法排序，命中片段带分数。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/tools.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：工具调用"><img src="assets/tools.png?v=20261127" alt="工具调用" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>04 / TOOLS</span><span>00:29</span></div>
+              <h3>工具注册与调用</h3>
+              <p>JSON Schema 校验、HTTP 白名单、超时与 SSRF 防护。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/failure.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：失败分析"><img src="assets/failure.png?v=20261127" alt="失败分析" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>05 / TRACE</span><span>00:44</span></div>
+              <h3>Trace 与失败分析</h3>
+              <p>节点瀑布、输入输出、Token / 成本、失败分类与运行建议。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/approval.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：人工审批"><img src="assets/approval.png?v=20261127" alt="人工审批" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>06 / APPROVAL</span><span>00:55</span></div>
+              <h3>人工审批与恢复</h3>
+              <p>interrupt 暂停、取消、批准并从检查点继续。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/evaluation.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：评测结果"><img src="assets/evaluation.png?v=20261127" alt="评测结果" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>07 / EVAL</span><span>01:10</span></div>
+              <h3>评测与版本对比</h3>
+              <p>数据集、逐用例指标、规则 + LLM 评审、win / loss / tie。</p>
+            </div>
+          </article>
+          <article class="feature">
+            <div class="feature-img"><a class="shot-link" href="assets/theme-light.png?v=20261127" target="_blank" rel="noopener" aria-label="查看原图：浅色主题"><img src="assets/theme-light.png?v=20261127" alt="浅色主题" /><span class="shot-hint">查看原图</span></a></div>
+            <div class="feature-body">
+              <div class="feature-kicker"><span>08 / THEME</span><span>01:20</span></div>
+              <h3>深色优先的双主题</h3>
+              <p>深蓝控制台默认开启，可切换浅色；终端日志保持可读。</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="architecture" class="rule">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2>设计 → 编排 → 观测</h2>
+            <p>把 Agent 原型当成一套可验证的工程系统，而不是一段 Prompt。</p>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="n">01 / DESIGN</div>
+            <h3>能力可复用</h3>
+            <p>Prompt 版本、知识文档与工具 Schema 独立管理，不绑死在某个工作流里。</p>
+          </div>
+          <div class="step">
+            <div class="n">02 / ORCHESTRATE</div>
+            <h3>执行可控制</h3>
+            <p>LangGraph 条件边、并行分支、重试、超时与审批节点，运行锁定版本。</p>
+          </div>
+          <div class="step">
+            <div class="n">03 / OBSERVE</div>
+            <h3>结果可比较</h3>
+            <p>节点 Trace、SSE、失败分类与评测对比，让每次改动有证据可看。</p>
+          </div>
+        </div>
+        <div class="stack">
+          <span>FastAPI</span><span>LangGraph 1.x</span><span>SQLAlchemy async</span><span>PostgreSQL + pgvector</span><span>Redis</span><span>Jinja2 Sandbox</span><span>Anthropic / OpenAI-compatible / Mock</span><span>Docker Compose</span><span>pytest · 15 passed</span>
+        </div>
+
+        <div class="framework">
+          <div class="framework-head">
+            <h3>系统分层</h3>
+            <span>HTTP → Graph → Model / RAG / Tools → Trace / Eval</span>
+          </div>
+          <div class="flow-strip">
+            <b>控制台 / SSE</b><i>→</i><b>FastAPI</b><i>→</i><b class="accent">LangGraph 编排</b><i>→</i><span>模型网关</span><span>RAG</span><span>工具</span><i>→</i><b>Trace / Eval</b><i>→</i><span>PostgreSQL / Redis</span>
+          </div>
+          <div class="layer-grid">
+            <div class="layer-card">
+              <div class="ln">01 / ACCESS</div>
+              <h4>接入层</h4>
+              <p>FastAPI 异步接口、SSE、请求 ID、可选 API Key 与统一错误响应。</p>
+            </div>
+            <div class="layer-card">
+              <div class="ln">02 / ORCHESTRATION</div>
+              <h4>编排层</h4>
+              <p>WorkflowSpec 编译为 LangGraph StateGraph，管理条件、并行、重试、审批与恢复。</p>
+            </div>
+            <div class="layer-card">
+              <div class="ln">03 / CAPABILITY</div>
+              <h4>能力层</h4>
+              <p>模型网关、Prompt 版本、RAG 管线、工具注册中心，按工作流组合复用。</p>
+            </div>
+            <div class="layer-card">
+              <div class="ln">04 / OBSERVABILITY</div>
+              <h4>观测层</h4>
+              <p>节点级 Trace、Token / 成本、失败分类与运行建议。</p>
+            </div>
+            <div class="layer-card">
+              <div class="ln">05 / EVALUATION</div>
+              <h4>评测层</h4>
+              <p>数据集、规则 / LLM 指标、逐用例结果与版本对比。</p>
+            </div>
+            <div class="layer-card">
+              <div class="ln">06 / STORAGE</div>
+              <h4>存储层</h4>
+              <p>PostgreSQL + pgvector / SQLite 持久化，Redis 负责会话与查询缓存。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="rule">
+      <div class="wrap">
+        <div class="cta">
+          <div>
+            <h2>想看具体实现？</h2>
+            <p>完整源码、README、启动与端口说明、真实模型接入与 API 文档都在 GitHub 仓库。</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn primary" href="https://github.com/JYM-1/-" target="_blank" rel="noopener">进入 GitHub 仓库</a>
+            <a class="btn" href="https://github.com/JYM-1/-/blob/master/README.md" target="_blank" rel="noopener">阅读技术文档</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap foot">
+      <div class="left"><span class="mark">AF</span><span>Agent Foundry · AI 应用开发底座与智能体编排平台</span></div>
+      <div class="foot-flags"><span>FastAPI</span><span>LangGraph</span><span>pgvector</span><span>Redis</span><span>15 tests</span><span>GitHub Pages</span></div>
+    </div>
+  </footer>
+
+  <script>
+    function setupPlayer(videoId, overlayId, chaptersSelector) {
+      const video = document.getElementById(videoId);
+      const overlay = document.getElementById(overlayId);
+      const chapters = Array.from(document.querySelectorAll(chaptersSelector));
+      if (!video) return;
+
+      if (overlay) {
+        overlay.addEventListener("click", () => {
+          video.play().catch(() => {});
+          overlay.classList.add("hidden");
+        });
+        video.addEventListener("play", () => overlay.classList.add("hidden"));
+        video.addEventListener("ended", () => overlay.classList.remove("hidden"));
+      }
+
+      chapters.forEach((button) => {
+        button.addEventListener("click", () => {
+          video.currentTime = Number(button.dataset.t || 0);
+          video.play().catch(() => {});
+          video.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+
+      video.addEventListener("timeupdate", () => {
+        let activeIndex = 0;
+        chapters.forEach((button, index) => {
+          if (video.currentTime >= Number(button.dataset.t || 0)) activeIndex = index;
+        });
+        chapters.forEach((button, index) => {
+          button.classList.toggle("active", index === activeIndex);
+        });
+      });
+    }
+
+    setupPlayer("mock-video", "mock-overlay", "#mock-chapters .chapter");
+    setupPlayer("live-video", "live-overlay", "#live-chapters .chapter");
+  </script>
+</body>
+</html>

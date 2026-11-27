@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: foundry
+      POSTGRES_PASSWORD: foundry
+      POSTGRES_DB: foundry
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U foundry -d foundry"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "5432:5432"
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    ports:
+      - "6379:6379"
+
+  api:
+    build: .
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      FOUNDRY_ENVIRONMENT: docker
+      FOUNDRY_DATABASE_URL: postgresql+asyncpg://foundry:foundry@postgres:5432/foundry
+      FOUNDRY_REDIS_URL: redis://redis:6379/0
+      FOUNDRY_EMBEDDING_PROVIDER: ${FOUNDRY_EMBEDDING_PROVIDER:-hash}
+      FOUNDRY_EMBEDDING_DIM: ${FOUNDRY_EMBEDDING_DIM:-1536}
+      FOUNDRY_LLM_PROVIDER: ${FOUNDRY_LLM_PROVIDER:-mock}
+      FOUNDRY_LLM_FALLBACK_PROVIDER: ${FOUNDRY_LLM_FALLBACK_PROVIDER:-}
+      FOUNDRY_ANTHROPIC_API_KEY: ${FOUNDRY_ANTHROPIC_API_KEY:-}
+      FOUNDRY_ANTHROPIC_MODEL: ${FOUNDRY_ANTHROPIC_MODEL:-claude-sonnet-5}
+      FOUNDRY_OPENAI_API_KEY: ${FOUNDRY_OPENAI_API_KEY:-}
+      FOUNDRY_OPENAI_BASE_URL: ${FOUNDRY_OPENAI_BASE_URL:-https://api.openai.com/v1}
+      FOUNDRY_OPENAI_MODEL: ${FOUNDRY_OPENAI_MODEL:-gpt-4o-mini}
+      FOUNDRY_API_KEY: ${FOUNDRY_API_KEY:-}
+      FOUNDRY_TOOL_HTTP_ALLOWED_HOSTS: ${FOUNDRY_TOOL_HTTP_ALLOWED_HOSTS:-example.com}
+    ports:
+      - "8000:8000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:

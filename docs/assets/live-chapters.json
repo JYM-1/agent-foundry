@@ -1,0 +1,35 @@
+{
+  "chapters": [
+    {
+      "index": "00",
+      "title": "片头",
+      "note": "真实模型调用演示",
+      "at": 0
+    },
+    {
+      "index": "01",
+      "title": "真实 Provider",
+      "note": "anthropic · claude-sonnet-5",
+      "at": 5.2
+    },
+    {
+      "index": "02",
+      "title": "真实问答与 Trace",
+      "note": "模型生成 · 真实 Token / 成本",
+      "at": 12
+    },
+    {
+      "index": "03",
+      "title": "真实工具调用",
+      "note": "模型自主选择 calculator，结果回传模型",
+      "at": 26.8
+    },
+    {
+      "index": "04",
+      "title": "真实评测",
+      "note": "3 个用例真实调用模型，真实分数与成本",
+      "at": 37.8
+    }
+  ],
+  "errors": []
+}
